@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>自創工具 B：L2 偏誤診斷與替換練習題庫生成器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #fffbeb; color: #1e293b; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { color: #b45309; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #fde68a; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.4rem; color: #92400e; }
+    .pain-tag { display: inline-block; background: #fef3c7; color: #92400e; padding: 0.25rem 0.7rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+    select, textarea { width: 100%; padding: 0.65rem; border: 1px solid #fcd34d; border-radius: 8px; font-size: 1rem; margin-top: 0.4rem; }
+    button { background: #d97706; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+    .err-item { border-left: 4px solid #dc2626; background: #fef2f2; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .fix-item { border-left: 4px solid #059669; background: #ecfdf5; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel">
+    <span class="pain-tag">自創痛點解決 B：學生作業「母語直譯病句」滿天飛，老師逐句批改且重出類似練習題極耗時</span>
+    <h1>07. L2 中介語偏誤診斷與針對性練習生成器</h1>
+    <p>選擇學習者母語背景與本課語法重點，自動生成「高頻偏誤病句庫、成因分析（母語負遷移 vs 目的語過度泛化）」與課堂改錯練習單。</p>
+
+    <label>學習者母語背景</label>
+    <select id="l1">
+      <option value="en">英語母語者（受英文時態、介詞後置、副詞位置影響）</option>
+      <option value="jp">日語母語者（受 SOV 語序、漢字同形異義詞、助詞影響）</option>
+      <option value="kr">韓語母語者（受漢字詞直譯、量詞與補語結構影響）</option>
+    </select>
+
+    <label>本課核心語法類型</label>
+    <select id="gType">
+      <option value="le">動態助詞「了」與時態表達</option>
+      <option value="ba">「把」字句與處置式語序</option>
+      <option value="time">時間狀語與地點狀語位置</option>
+    </select>
+
+    <button onclick="diagnose()">生成偏誤診斷與課堂改錯題庫</button>
+  </div>
+
+  <div class="panel" id="resultArea"></div>
+
+  <script>
+    const errorBank = {
+      "en_le": [
+        { bad: "*我昨天去了超市，買了蘋果，然後回了家，看了電視。", why: "【規則過度泛化】英語過去式每個動詞都加 -ed，導致學生在連貫動作的每個動詞後都加「了」。漢語只需在最後一個完成動作或關鍵轉折處使用「了」。", good: "我昨天去超市買了蘋果，然後回家看電視。", quiz: "改錯練習：*他每天早上喝了咖啡就去上班。" },
+        { bad: "*我沒去了台灣。", why: "【肯定與否定混用】「沒」本身已否定動作發生，不可與表示實現的動態助詞「了」共現。", good: "我沒去台灣。", quiz: "改錯練習：*昨天我沒吃了晚飯。" }
+      ],
+      "en_ba": [
+        { bad: "*我把書放在桌子。", why: "【處置結果成分缺失】「把」字句動詞後必須有處置結果（如補語「在桌子上」、「完」、「好」），不能光桿動詞結尾。", good: "我把書放在桌子上了。", quiz: "改錯練習：*請你把門關。" },
+        { bad: "*我把一杯咖啡喝了。", why: "【受事無定指偏誤】「把」字後面的賓語必須是「定指（Definite）」或雙方已知的特定事物（如「這杯咖啡」）。", good: "我把這杯咖啡喝了。 / 我喝了一杯咖啡。", quiz: "改錯練習：*他把一本書買了。" }
+      ],
+      "en_time": [
+        { bad: "*我看電影在週末和朋友。", why: "【英語語序負遷移】英語將時間、地點、伴隨狀語放句尾；漢語必須遵循「主語 + 時間 + 伴隨 + 地點 + 動詞」語序。", good: "我週末和朋友在電影院看電影。", quiz: "改錯練習：*他學習漢語在圖書館每天晚上。" }
+      ]
+    };
+
+    function diagnose() {
+      const l1 = document.getElementById('l1').value;
+      const gType = document.getElementById('gType').value;
+      const key = `${l1}_${gType}`;
+      const list = errorBank[key] || [
+        { bad: "*我在圖書館看書了三個小時。", why: "【時量補語與動態助詞位置】表示動作持續時間，賓語為離合詞或無定指賓語時，需重複動詞或將時量置於賓語前。", good: "我在圖書館看了三個小時的書。", quiz: "改錯練習：*他睡覺了八個小時。" },
+        { bad: "*這個菜很好吃，但是我有點不喜歡。", why: "【程度副詞搭配限制】「有點」多用於消極、不如意的事情；表達委婉否定建議用「不太」。", good: "這個菜很特別，但是我不太習慣。", quiz: "改錯練習：*今天的考試有點不簡單。" }
+      ];
+
+      let html = `<h3>診斷報告與隨堂練習題（共 ${list.length} 組典型偏誤）</h3>`;
+      list.forEach((item, idx) => {
+        html += `
+          <div class="err-item">
+            <strong>偏誤例句 ${idx+1}：</strong>${item.bad}<br>
+            <strong>語言學成因分析：</strong>${item.why}
+          </div>
+          <div class="fix-item">
+            <strong>✅ 目標語地道表達：</strong>${item.good}<br>
+            <strong>📝 隨堂替換／改錯題（可直接投影給學生作答）：</strong>${item.quiz}
+          </div>
+        `;
+      });
+      document.getElementById('resultArea').innerHTML = html;
+    }
+    diagnose();
+  </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 輔助華語備課工作台 | TCSL Prep Hub</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --accent: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; margin-bottom: 0.5rem; letter-spacing: 1px; }
+    header p { opacity: 0.9; max-width: 680px; margin: 0 auto; font-size: 1.05rem; }
+    .badge-bar {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    main { max-width: 1120px; margin: 2rem auto; padding: 0 1.5rem; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.35rem;
+      margin: 2rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .tag-core { background: var(--primary); color: white; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 4px; }
+    .tag-adv { background: var(--accent); color: white; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 4px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08);
+      border-color: #93c5fd;
+    }
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+    .card.adv .card-num { color: var(--accent); }
+    .card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      background: var(--primary-light);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn:hover { background: var(--primary); color: white; }
+    .card.adv .btn { background: #fef3c7; color: #b45309; }
+    .card.adv .btn:hover { background: var(--accent); color: white; }
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AI 輔助華語備課整合系統</h1>
+  <p>從詞彙語法簡報、多模態圖影提示詞、TBCL 等級比對到資訊差與偏誤診斷工作單，一站式減輕華語教師備課負擔。</p>
+  <div class="badge-bar">
+    <span class="badge">符合 CEFR / ACTFL / TBCL 分級邏輯</span>
+    <span class="badge">支援統一課文快速實測</span>
+    <span class="badge">一鍵生成結構化提示詞與學習單</span>
+  </div>
+</header>
+
+<main>
+  <h2 class="section-title"><span class="tag-core">基礎必備 5 項</span> 課堂核心教學工具</h2>
+  <div class="grid">
+    <div class="card">
+      <div>
+        <div class="card-num">Tool 01 · 詞彙教學</div>
+        <h3>生詞簡報製作提示詞生成器</h3>
+        <p>輸入課文生詞與學習者程度，自動生成符合「形音義＋搭配詞＋情境例句＋概念檢核題 (CCQs)」的簡報大綱與 Gamma/GPT 提示詞。</p>
+      </div>
+      <a class="btn" href="tool1_vocab_ppt.html">開啟工具 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="card-num">Tool 02 · 語法教學</div>
+        <h3>語法點簡報製作提示詞生成器</h3>
+        <p>依循華語教學「情境導入 → 結構歸納 → 語用限制 → 機械/意義/交際練習」四步驟，產出結構嚴謹的語法教學投影片腳本。</p>
+      </div>
+      <a class="btn" href="tool2_grammar_ppt.html">開啟工具 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="card-num">Tool 03 · 多模態表徵</div>
+        <h3>生詞示意表徵圖／影片生成器</h3>
+        <p>針對抽象動詞、離合詞與文化詞彙，生成無文字干擾的「視覺對比圖」與「短秒數動作示意影片」AI 繪圖／影音提示詞。</p>
+      </div>
+      <a class="btn" href="tool3_visual_prompt.html">開啟工具 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="card-num">Tool 04 · 難度分級</div>
+        <h3>教材比對資料庫與 TBCL 等級分析</h3>
+        <p>內建台灣華語文能力基準 (TBCL) 詞表比對引擎，即時標註文本詞彙等級、超綱詞比例，並整合國教院官方查詢系統快速入口。</p>
+      </div>
+      <a class="btn" href="tool4_textbook_compare.html">開啟工具 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="card-num">Tool 05 · 交際任務</div>
+        <h3>Information Gap 資訊差工作單生成器</h3>
+        <p>輸入教學主題或課文，自動拆分為 Student A 與 Student B 互補資訊表，支援一鍵列印 A4 雙人對談學習單。</p>
+      </div>
+      <a class="btn" href="tool5_info_gap.html">開啟工具 →</a>
+    </div>
+  </div>
+
+  <h2 class="section-title"><span class="tag-adv">進階決勝 3 項</span> 自主發想痛點解決武器</h2>
+  <div class="grid">
+    <div class="card adv">
+      <div>
+        <div class="card-num">Tool 06 · 自創工具 A（漢字認寫痛點）</div>
+        <h3>漢字部件拆解與字源記憶卡生成器</h3>
+        <p>針對非漢字圈學習者「見字如畫、易寫錯別字」痛點，自動分析形聲字聲符/意符、筆順易錯點與記憶口訣。</p>
+      </div>
+      <a class="btn" href="tool6_char_decomposer.html">開啟工具 →</a>
+    </div>
+
+    <div class="card adv">
+      <div>
+        <div class="card-num">Tool 07 · 自創工具 B（中介語偏誤痛點）</div>
+        <h3>L2 偏誤診斷與替換練習題庫生成器</h3>
+        <p>針對英日韓母語負遷移（如「了」過度泛化、把字句誤用），一鍵產出「病句診斷表＋針對性改寫練習題」。</p>
+      </div>
+      <a class="btn" href="tool7_error_clinic.html">開啟工具 →</a>
+    </div>
+
+    <div class="card adv">
+      <div>
+        <div class="card-num">Tool 08 · 自創工具 C（口說語用痛點）</div>
+        <h3>情境任務與文化禁忌角色卡生成器</h3>
+        <p>解決會話課「照稿唸、忽略華人委婉拒絕與禮貌策略」問題，產出含隱藏任務與文化地雷提示的雙人角色扮演卡。</p>
+      </div>
+      <a class="btn" href="tool8_roleplay_card.html">開啟工具 →</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  AI 輔助華語備課系統 · 專為對外華語教學 (TCSL) 現場設計
+</footer>
+
+</body>
+</html>

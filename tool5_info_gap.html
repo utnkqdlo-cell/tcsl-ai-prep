@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>Information Gap 資訊差工作單生成器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e3a8a; }
+    label { display: block; font-weight: 600; margin: 0.8rem 0 0.3rem; }
+    input, select, textarea { width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button { background: #2563eb; color: white; border: none; padding: 0.7rem 1.4rem; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+    button.print-btn { background: #0f766e; margin-left: 0.5rem; }
+    .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    .worksheet { border: 2px dashed #64748b; padding: 1.25rem; border-radius: 10px; background: #fff; }
+    .worksheet h3 { text-align: center; background: #1e3a8a; color: white; padding: 0.4rem; border-radius: 6px; margin-bottom: 0.8rem; }
+    .worksheet.b h3 { background: #b45309; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.92rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.55rem; text-align: center; }
+    th { background: #f1f5f9; }
+    .blank { color: #dc2626; font-weight: 700; }
+    @media print {
+      .no-print { display: none; }
+      body { margin: 0; max-width: 100%; }
+      .worksheet { break-inside: avoid; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav no-print"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel no-print">
+    <h1>05. Information Gap（資訊差）雙人工作單生成器</h1>
+    <p>自動將完整資訊拆分為 <strong>Student A</strong> 與 <strong>Student B</strong> 互補表格，迫使學生必須透過真實華語提問來填補資訊缺口。支援一鍵列印發放！</p>
+
+    <label>活動任務主題</label>
+    <input type="text" id="taskTitle" value="週末旅遊行程與交通預算規劃">
+
+    <label>目標練習句型（印在學習單頂端提示學生使用）</label>
+    <input type="text" id="targetPattern" value="從…到…怎麼去？ / 要花多少錢？ / 幾點出發？">
+
+    <label>完整資訊資料表（每行一筆，用「|」分隔欄位，第一行為表頭）</label>
+    <textarea id="rawData" rows="5">景點名稱 | 出發時間 | 交通方式 | 預估花費 | 必吃美食
+九份老街 | 09:00 | 火車轉公車 | 350元 | 芋圓
+淡水漁人碼頭 | 14:30 | 捷運紅線 | 120元 | 阿給與魚丸湯
+饒河街夜市 | 18:30 | 捷運綠線 | 500元 | 胡椒餅</textarea>
+
+    <button onclick="buildWorksheets()">生成 A / B 資訊差學習單</button>
+    <button class="print-btn" onclick="window.print()">🖨️ 一鍵列印 / 另存 PDF</button>
+  </div>
+
+  <div class="sheet-grid" id="sheetsArea"></div>
+
+  <script>
+    function buildWorksheets() {
+      const title = document.getElementById('taskTitle').value.trim();
+      const pattern = document.getElementById('targetPattern').value.trim();
+      const lines = document.getElementById('rawData').value.trim().split('\n').filter(Boolean);
+      if (lines.length < 2) return;
+
+      const rows = lines.map(l => l.split('|').map(c => c.trim()));
+      const headers = rows[0];
+      const dataRows = rows.slice(1);
+
+      function renderTable(isStudentA) {
+        let html = `<table><thead><tr>`;
+        headers.forEach(h => html += `<th>${h}</th>`);
+        html += `</tr></thead><tbody>`;
+
+        dataRows.forEach((r, rIdx) => {
+          html += `<tr>`;
+          r.forEach((cell, cIdx) => {
+            if (cIdx === 0) {
+              html += `<td><strong>${cell}</strong></td>`;
+            } else {
+              // 交錯挖空：A 與 B 剛好互補
+              const hideInA = (rIdx + cIdx) % 2 === 1;
+              const shouldHide = isStudentA ? hideInA : !hideInA;
+              if (shouldHide) {
+                html += `<td class="blank">（請提問記錄）</td>`;
+              } else {
+                html += `<td>${cell}</td>`;
+              }
+            }
+          });
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+        return html;
+      }
+
+      document.getElementById('sheetsArea').innerHTML = `
+        <div class="worksheet">
+          <h3>Student A 學習單：${title}</h3>
+          <p style="font-size:0.88rem;"><strong>任務說明：</strong>請勿偷看夥伴的紙！請用目標句型詢問 Student B 並填滿空格。<br><strong>建議句型：</strong>${pattern}</p>
+          ${renderTable(true)}
+        </div>
+        <div class="worksheet b">
+          <h3>Student B 學習單：${title}</h3>
+          <p style="font-size:0.88rem;"><strong>任務說明：</strong>請勿偷看夥伴的紙！請用目標句型詢問 Student A 並填滿空格。<br><strong>建議句型：</strong>${pattern}</p>
+          ${renderTable(false)}
+        </div>
+      `;
+    }
+    buildWorksheets();
+  </script>
+</body>
+</html>

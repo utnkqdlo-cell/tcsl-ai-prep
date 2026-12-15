@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>自創工具 C：情境任務與文化禁忌角色卡生成器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #fffbeb; color: #1e293b; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { color: #b45309; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #fde68a; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.4rem; color: #92400e; }
+    .pain-tag { display: inline-block; background: #fef3c7; color: #92400e; padding: 0.25rem 0.7rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+    select { width: 100%; padding: 0.65rem; border: 1px solid #fcd34d; border-radius: 8px; font-size: 1rem; margin-top: 0.4rem; }
+    button { background: #d97706; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1rem; }
+    .role-card { background: white; border: 2px solid #1e3a8a; border-radius: 12px; padding: 1.25rem; }
+    .role-card.b { border-color: #b45309; }
+    .taboo { background: #fee2e2; color: #991b1b; padding: 0.7rem; border-radius: 8px; font-size: 0.9rem; margin-top: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel">
+    <span class="pain-tag">自創痛點解決 C：會話課學生只會直白說「不要、不行」，忽略華人面子文化與語用得體性</span>
+    <h1>08. 交際任務與文化語用角色卡生成器</h1>
+    <p>生成包含「資訊衝突目標＋中華文化語用提示（如委婉拒絕、客套推辭、禮貌請求）」的雙人角色卡，讓口說課具備真實交際張力。</p>
+
+    <label>選擇跨文化交際情境</label>
+    <select id="scenario">
+      <option value="gift">情境一：拜訪台灣朋友家作客與送禮（文化禁忌與客套推辭）</option>
+      <option value="refuse">情境二：委婉拒絕同事／同學週末邀約（保全面子策略）</option>
+      <option value="rent">情境三：向房東反映熱水器壞掉並協商減租（禮貌請求與協商）</option>
+    </select>
+
+    <button onclick="genRoleCards()">生成雙人角色扮演任務卡</button>
+  </div>
+
+  <div class="role-grid" id="roleArea"></div>
+
+  <script>
+    const scenarios = {
+      gift: {
+        a: {
+          title: "角色 A：受邀作客的留學生",
+          goal: "1. 帶了一份伴手禮送給台灣朋友的媽媽。\n2. 朋友家人一直夾菜勸吃，你已經非常飽了，必須禮貌停止進食。",
+          phrases: "一點小意思、不成敬意、太豐盛了、真的吃不下了",
+          taboo: "🚫 文化地雷警告：送禮絕對不可送「鐘、傘、梨子」；對方說「不用這麼客氣」是華人禮貌推辭，不要真的把禮物拿回去！"
+        },
+        b: {
+          title: "角色 B：熱情好客的台灣主人",
+          goal: "1. 收到禮物時先客氣推辭兩次再收下，並稱讚對方的心意。\n2. 不斷熱情招呼客人多吃幾道招牌菜，最後詢問要不要打包。",
+          phrases: "太客氣了、別見外、多吃一點、當自己家一樣",
+          taboo: "🚫 文化語用提示：在華人餐桌文化中，主人通常會主動勸菜；若客人說「夠了」，要觀察對方是否真的飽了再適度停止。"
+        }
+      },
+      refuse: {
+        a: {
+          title: "角色 A：熱情邀約的同學",
+          goal: "邀請對方這週六一起去爬象山看夜景，如果對方週六沒空，繼續改約週日或下週。",
+          phrases: "難得週末、聽說風景超美、不然改天也行",
+          taboo: "🚫 語用觀察：注意聽對方的弦外之音，如果對方連續兩次說「我再看看／最近比較忙」，代表他其實不想去。"
+        },
+        b: {
+          title: "角色 B：想在家休息但怕傷感情的同學",
+          goal: "你這週六根本沒事，只是想在家追劇睡覺，完全不想爬山。請用「華人委婉拒絕三步驟（先肯定感謝 → 提出模糊理由 → 給未來承諾）」拒絕對方。",
+          phrases: "聽起來很棒，不過…、最近剛好…、下次一定",
+          taboo: "🚫 文化地雷警告：切忌直接說「我不想去」或「我討厭爬山」，在華語語境中會顯得非常不給面子！"
+        }
+      },
+      rent: {
+        a: {
+          title: "角色 A：熱水器故障的租屋學生",
+          goal: "已經洗了兩天冷水澡，希望房東今天之內找水電師傅來修，並試探能否減免這個月 500 元房租。",
+          phrases: "真不好意思打擾您、實在沒辦法、能不能商量一下",
+          taboo: "🚫 語用策略：採取「先軟後硬」策略，先表達對房東平時照顧的感謝，再客觀陳述生活不便。"
+        },
+        b: {
+          title: "角色 B：精打細算但講道理的房東",
+          goal: "答應明天早上派師傅修理，但不想減免房租；願意改送一箱飲料或免收這個月水費作為補償。",
+          phrases: "真是不好意思、師傅今天排滿了、這樣吧，我幫你…",
+          taboo: "🚫 語用策略：先致歉安撫房客情緒，再用「替代方案」化解減租要求。"
+        }
+      }
+    };
+
+    function genRoleCards() {
+      const s = scenarios[document.getElementById('scenario').value];
+      document.getElementById('roleArea').innerHTML = `
+        <div class="role-card">
+          <h3 style="color:#1e3a8a; margin-bottom:0.6rem;">${s.a.title}</h3>
+          <p><strong>🎯 你的任務目標：</strong><br>${s.a.goal.replace(/\n/g, '<br>')}</p>
+          <p style="margin-top:0.6rem;"><strong>💬 必用加分語塊：</strong>${s.a.phrases}</p>
+          <div class="taboo">${s.a.taboo}</div>
+        </div>
+        <div class="role-card b">
+          <h3 style="color:#b45309; margin-bottom:0.6rem;">${s.b.title}</h3>
+          <p><strong>🎯 你的任務目標：</strong><br>${s.b.goal.replace(/\n/g, '<br>')}</p>
+          <p style="margin-top:0.6rem;"><strong>💬 必用加分語塊：</strong>${s.b.phrases}</p>
+          <div class="taboo">${s.b.taboo}</div>
+        </div>
+      `;
+    }
+    genRoleCards();
+  </script>
+</body>
+</html>

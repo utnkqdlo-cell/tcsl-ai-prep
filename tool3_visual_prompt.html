@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>生詞示意表徵圖／影片生成器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e3a8a; }
+    label { display: block; font-weight: 600; margin: 1rem 0 0.4rem; }
+    input, select { width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    button { background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1.25rem; }
+    button.copy-btn { background: #059669; margin-left: 0.5rem; }
+    .box { background: #f1f5f9; border-left: 4px solid #2563eb; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
+    pre { background: #0f172a; color: #f8fafc; padding: 1.1rem; border-radius: 8px; white-space: pre-wrap; font-size: 0.9rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel">
+    <h1>03. 生詞示意表徵圖／影片生成器</h1>
+    <p>華語教學配圖最大地雷是「AI 亂入錯誤中文字」與「抽象詞彙畫不出來」。本工具自動轉譯為<strong>無文字干擾、高辨識度</strong>的靜態圖與動態影片提示詞。</p>
+
+    <div class="row">
+      <div>
+        <label>目標生詞（含詞性）</label>
+        <input type="text" id="word" value="後悔（動詞）" placeholder="例如：打折、迷路、捨不得、端午節">
+      </div>
+      <div>
+        <label>詞彙類型（決定視覺表徵策略）</label>
+        <select id="type">
+          <option value="abstract">抽象心理／狀態動詞（如：後悔、羨慕、緊張）</option>
+          <option value="action">具體動作／離合詞（如：理髮、請客、散步）</option>
+          <option value="contrast">反義／程度對比詞（如：擁擠 vs 空曠、划算）</option>
+          <option value="culture">中華文化專有詞（如：包粽子、紅包、夜市）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>視覺畫風</label>
+        <select id="style">
+          <option value="flat vector educational illustration, clean white background, expressive facial expressions">扁平教育插畫風（白底清晰，適合簡報）</option>
+          <option value="warm Pixar-style 3D animation, soft studio lighting, clear storytelling">皮克斯 3D 動畫風（生動有故事感）</option>
+          <option value="realistic candid photography, natural daylight, Asian urban setting">寫實生活攝影風（適合中高級教材）</option>
+        </select>
+      </div>
+      <div>
+        <label>具體動作／畫面補充（選填）</label>
+        <input type="text" id="scene" value="買了太貴又穿不下的衣服，看著空錢包嘆氣" placeholder="簡單描述畫面故事">
+      </div>
+    </div>
+
+    <button onclick="generateVisual()">生成圖影雙模態提示詞</button>
+  </div>
+
+  <div class="panel">
+    <div class="box">
+      <strong>一、 靜態示意圖 Prompt（適用 Midjourney / DALL-E 3 / Whisk / Ideogram）：</strong>
+      <pre id="imgOut"></pre>
+      <button class="copy-btn" onclick="copyById('imgOut')">複製繪圖提示詞</button>
+    </div>
+
+    <div class="box" style="border-left-color: #d97706;">
+      <strong>二、 動態示意短片 Prompt（適用 Runway Gen-3 / Kling 可靈 / Luma Dream Machine，5秒動作演示）：</strong>
+      <pre id="vidOut"></pre>
+      <button class="copy-btn" onclick="copyById('vidOut')">複製影片提示詞</button>
+    </div>
+  </div>
+
+  <script>
+    function generateVisual() {
+      const word = document.getElementById('word').value.trim();
+      const type = document.getElementById('type').value;
+      const style = document.getElementById('style').value;
+      const scene = document.getElementById('scene').value.trim();
+
+      let strategy = "";
+      if (type === "abstract") strategy = "Split-panel storytelling showing cause and emotional reaction, exaggerated clear body language and facial expression, thought bubble with simple visual icon (no text)";
+      if (type === "action") strategy = "Dynamic mid-action freeze frame, clear subject-object interaction, uncluttered background so students immediately identify the verb";
+      if (type === "contrast") strategy = "Side-by-side two-panel visual comparison showing clear opposite states, balanced composition";
+      if (type === "culture") strategy = "Authentic East Asian cultural details, warm festive atmosphere, focus on traditional objects and human interaction";
+
+      const imgPrompt = `[Teaching Concept: ${word}] ${strategy}. Scene details: ${scene || word}. Style: ${style}. High clarity for language classroom flashcard. STRICT RULE: no text, no letters, no Chinese characters, no watermarks, no cluttered background. --ar 16:9`;
+
+      const vidPrompt = `5-second educational language-learning micro-video demonstrating the action/emotion of "${word}". Action sequence: Start with normal state -> clear transition showing (${scene || word}) -> hold expressive reaction for 1.5 seconds so students can comprehend the meaning. Camera: Medium shot, steady camera, clear facial expression and hand gestures. Style: ${style}. No text overlays, no subtitles.`;
+
+      document.getElementById('imgOut').textContent = imgPrompt;
+      document.getElementById('vidOut').textContent = vidPrompt;
+    }
+
+    function copyById(id) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent);
+      alert('已複製提示詞！');
+    }
+    generateVisual();
+  </script>
+</body>
+</html>

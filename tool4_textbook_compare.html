@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>教材比對資料庫與 TBCL 等級分析器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e3a8a; }
+    .ext-links { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0; }
+    .ext-btn { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 0.45rem 0.9rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .ext-btn:hover { background: #dbeafe; }
+    textarea { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; margin-top: 0.5rem; }
+    button.run { background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.25rem 0; }
+    .stat-box { background: #f1f5f9; padding: 1rem; border-radius: 8px; text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; color: #1e3a8a; }
+    .token-box { line-height: 2.2; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+    .lv1 { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; margin: 2px; display: inline-block; }
+    .lv2 { background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; margin: 2px; display: inline-block; }
+    .lv3 { background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; margin: 2px; display: inline-block; }
+    .lv4 { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; margin: 2px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel">
+    <h1>04. 教材與 TBCL 詞彙等級比對資料庫</h1>
+    <p>貼上課文文本，系統自動進行分詞與「臺灣華語文能力基準 (TBCL)」等級標記，並計算文本難度落點。亦可一鍵跳轉國教院官方查詢工具進行深度比對。</p>
+
+    <div class="ext-links">
+      <a class="ext-btn" href="https://coct.naer.edu.tw/TBCL/" target="_blank">🔗 國教院 TBCL 華語文能力基準查詢系統</a>
+      <a class="ext-btn" href="https://huayu.naer.edu.tw/" target="_blank">🔗 國教院華語文語料庫與教材分級工具</a>
+      <a class="ext-btn" href="https://dict.revised.moe.edu.tw/" target="_blank">🔗 教育部重編國語辭典修訂本</a>
+    </div>
+
+    <label><strong>請輸入或貼上待分析課文（支援老師統一測試文本）：</strong></label>
+    <textarea id="inputText" rows="5">週末的時候，我和朋友一起去台北的夜市逛街。那裡的小吃不但很地道，而且價格非常划算。我們點了招牌菜牛肉麵和珍珠奶茶，雖然排隊排了很久，但是大家都覺得很值得。</textarea>
+
+    <button class="run" onclick="analyzeText()">執行 TBCL 等級與教材比對分析</button>
+  </div>
+
+  <div class="panel">
+    <h3>比對分析報告</h3>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-num" id="totalWords">0</div><div>總詞彙數</div></div>
+      <div class="stat-box"><div class="stat-num" id="basicRatio">0%</div><div>初級詞占比 (第1-2級)</div></div>
+      <div class="stat-box"><div class="stat-num" id="advRatio">0%</div><div>進階/超綱詞占比</div></div>
+      <div class="stat-box"><div class="stat-num" id="recLevel">-</div><div>建議適用教材等級</div></div>
+    </div>
+
+    <p style="font-size:0.9rem; margin-bottom:0.5rem;">
+      圖例標記：
+      <span class="lv1">第1級（基礎入門 / 當代1）</span>
+      <span class="lv2">第2級（初級生活 / 當代2）</span>
+      <span class="lv3">第3-4級（進階中級 / 當代3-4）</span>
+      <span class="lv4">第5級以上或文化專詞（建議列為本課生詞）</span>
+    </p>
+    <div class="token-box" id="taggedResult"></div>
+  </div>
+
+  <script>
+    // 內建代表性 TBCL 核心詞庫範例（可擴充）
+    const dict = {
+      "我":1, "和":1, "朋友":1, "一起":1, "去":1, "台北":1, "的":1, "那裡":1, "很":1, "而且":2, "非常":1, "我們":1, "點":2, "了":1, "和":1, "雖然":2, "但是":2, "大家":1, "都":1, "覺得":1,
+      "週末":2, "時候":1, "夜市":2, "逛街":2, "小吃":2, "不但":2, "價格":3, "牛肉麵":2, "珍珠奶茶":2, "排隊":2, "很久":2, "值得":3,
+      "地道":4, "划算":4, "招牌菜":4, "環保":3, "環境":3, "影響":3, "經濟":4, "發展":4, "文化":3, "傳統":3, "習慣":2, "方便":2, "問題":2, "解決":3, "方法":2, "經驗":3, "準備":2, "開始":1, "結束":2
+    };
+
+    function analyzeText() {
+      const raw = document.getElementById('inputText').value.trim();
+      // 簡易最大正向匹配分詞
+      const clean = raw.replace(/[，。！？、；：「」『』（）\s\n]/g, ' ');
+      const segments = clean.split(/\s+/).filter(Boolean);
+      let tokens = [];
+
+      segments.forEach(seg => {
+        let i = 0;
+        while (i < seg.length) {
+          let matched = false;
+          for (let len = 4; len >= 2; len--) {
+            let sub = seg.substr(i, len);
+            if (dict[sub]) {
+              tokens.push({ word: sub, lv: dict[sub] });
+              i += len;
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            let ch = seg[i];
+            if (dict[ch]) {
+              tokens.push({ word: ch, lv: dict[ch] });
+              i += 1;
+            } else {
+              // 連續未知字合併為詞組
+              let unknown = ch;
+              i++;
+              while (i < seg.length && !dict[seg[i]] && !dict[seg.substr(i,2)]) {
+                unknown += seg[i];
+                i++;
+              }
+              tokens.push({ word: unknown, lv: 4 });
+            }
+          }
+        }
+      });
+
+      let c12 = 0, c34 = 0;
+      let html = "";
+      tokens.forEach(t => {
+        if (t.lv <= 2) c12++; else c34++;
+        html += `<span class="lv${t.lv}" title="TBCL 參考等級：第 ${t.lv} 級">${t.word}</span>`;
+      });
+
+      const total = tokens.length || 1;
+      const basicPct = Math.round((c12 / total) * 100);
+      const advPct = 100 - basicPct;
+
+      let rec = "當代中文 1-2 冊 (初級)";
+      if (advPct > 35) rec = "當代中文 4-5 冊 (中高級)";
+      else if (advPct > 18) rec = "當代中文 3 冊 (進階初級)";
+
+      document.getElementById('totalWords').textContent = tokens.length;
+      document.getElementById('basicRatio').textContent = basicPct + "%";
+      document.getElementById('advRatio').textContent = advPct + "%";
+      document.getElementById('recLevel').textContent = rec;
+      document.getElementById('taggedResult').innerHTML = html;
+    }
+    analyzeText();
+  </script>
+</body>
+</html>

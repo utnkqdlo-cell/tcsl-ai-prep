@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>生詞簡報製作提示詞生成器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e3a8a; }
+    label { display: block; font-weight: 600; margin: 1rem 0 0.4rem; }
+    input, select, textarea { width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    button { background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1.25rem; }
+    button:hover { background: #1d4ed8; }
+    button.copy-btn { background: #059669; margin-left: 0.5rem; }
+    pre { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 8px; white-space: pre-wrap; font-size: 0.92rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel">
+    <h1>01. 生詞簡報製作提示詞生成器</h1>
+    <p>將課文生詞轉化為符合「形音義＋搭配詞＋概念檢核問題 (CCQs)」的專業華語教學簡報提示詞（可直接貼入 Gamma、Claude 或 ChatGPT）。</p>
+
+    <div class="row">
+      <div>
+        <label>學習者程度（TBCL / CEFR）</label>
+        <select id="level">
+          <option value="零起點 / Novice Low (TBCL 第1級)">零起點 / Novice Low (TBCL 第1級)</option>
+          <option value="初級 / Novice High-Intermediate Low (TBCL 第2-3級)" selected>初級 / Intermediate Low (TBCL 第2-3級)</option>
+          <option value="中級 / Intermediate Mid-High (TBCL 第4-5級)">中級 / Intermediate High (TBCL 第4-5級)</option>
+          <option value="高級 / Advanced (TBCL 第6-7級)">高級 / Advanced (TBCL 第6-7級)</option>
+        </select>
+      </div>
+      <div>
+        <label>目標簡報平台</label>
+        <select id="platform">
+          <option value="Gamma.app（自動排版簡報）">Gamma.app（自動排版簡報）</option>
+          <option value="ChatGPT / Claude（產出投影片逐字稿與板書）">ChatGPT / Claude（產出投影片逐字稿與板書）</option>
+          <option value="Canva 簡報大綱">Canva 簡報大綱</option>
+        </select>
+      </div>
+    </div>
+
+    <label>課文主題情境</label>
+    <input type="text" id="topic" value="在夜市點餐與殺價" placeholder="例如：租房子、看醫生、環保議題...">
+
+    <label>目標生詞列表（請用逗號或換行分隔，建議 5-10 個）</label>
+    <textarea id="vocab" rows="4">地道, 推薦, 招牌菜, 口味, 划算, 打包, 排隊</textarea>
+
+    <button onclick="generatePrompt()">生成生詞簡報提示詞</button>
+    <button class="copy-btn" onclick="copyText()">一鍵複製結果</button>
+  </div>
+
+  <div class="panel">
+    <h3>產出結果（可直接複製貼上至 AI 工具）：</h3>
+    <pre id="output">請點擊上方「生成生詞簡報提示詞」按鈕...</pre>
+  </div>
+
+  <script>
+    function generatePrompt() {
+      const level = document.getElementById('level').value;
+      const platform = document.getElementById('platform').value;
+      const topic = document.getElementById('topic').value.trim();
+      const vocab = document.getElementById('vocab').value.trim();
+
+      const prompt = `你是一位擁有 15 年經驗的對外華語教學（TCSL）專家與教材設計師。
+請為我設計一份【生詞教學簡報大綱】，適用於平台：${platform}。
+
+【教學基本參數】
+- 學習者程度：${level}
+- 課文情境主題：${topic}
+- 目標生詞清單：${vocab}
+
+【每張生詞投影片（一詞一頁）必須包含的教學結構】
+1. **漢字、漢語拼音（標註變調）與詞性**：字體放大突出顯示。
+2. **學習者可理解的釋義**：嚴禁使用比生詞更難的字典解釋，請用「該程度學生已學過的詞彙」或「情境定義」說明。
+3. **高頻搭配詞（Collocations）**：提供 2-3 個最實用的動賓或偏正搭配。
+4. **情境例句（2 句）**：第一句為生活對話短句，第二句扣緊「${topic}」主題。
+5. **概念檢核問題（CCQs, Concept Checking Questions）**：設計 1 題能立即確認學生是否真正聽懂詞義的師生互動快問快答（非「你懂了嗎？」）。
+6. **視覺配圖建議**：描述該投影片右側應放置的具體情境插圖畫面。
+
+【最後兩頁總結設計】
+- 倒數第二頁：生詞分類心智圖或選詞填空快閃測驗（5題）。
+- 最後一頁：綜合口說小任務（要求學生在 1 分鐘內使用至少 3 個本課生詞完成對話）。
+
+請以清晰的 Markdown 投影片分頁格式（Slide 1, Slide 2...）輸出。`;
+
+      document.getElementById('output').textContent = prompt;
+    }
+
+    function copyText() {
+      const text = document.getElementById('output').textContent;
+      navigator.clipboard.writeText(text);
+      alert('已複製生詞簡報提示詞！');
+    }
+    generatePrompt();
+  </script>
+</body>
+</html>

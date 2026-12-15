@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>語法點簡報製作提示詞生成器</title>
+  <style>
+    body { font-family: "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e3a8a; }
+    label { display: block; font-weight: 600; margin: 1rem 0 0.4rem; }
+    input, select, textarea { width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    button { background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1.25rem; }
+    button.copy-btn { background: #059669; margin-left: 0.5rem; }
+    pre { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 8px; white-space: pre-wrap; font-size: 0.92rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+  <div class="panel">
+    <h1>02. 語法點簡報製作提示詞生成器</h1>
+    <p>採用華語教學「情境導入 → 結構公式 → 語用限制與偏誤預警 → 三階段操練 (Mechanical → Meaningful → Communicative)」架構設計。</p>
+
+    <div class="row">
+      <div>
+        <label>目標語法句型</label>
+        <input type="text" id="grammar" value="連……都／也……" placeholder="例如：把字句、越A越B、除了…以外…">
+      </div>
+      <div>
+        <label>教學對象程度</label>
+        <select id="level">
+          <option value="初級 (Novice High)">初級 (Novice High)</option>
+          <option value="準中級 (Intermediate Low)" selected>準中級 (Intermediate Low)</option>
+          <option value="中高級 (Intermediate High - Advanced)">中高級 (Intermediate High - Advanced)</option>
+        </select>
+      </div>
+    </div>
+
+    <label>易混淆近義語法（選填，用於生成辨析頁）</label>
+    <input type="text" id="contrast" value="甚至……" placeholder="例如：「了」與「過」、「才」與「就」">
+
+    <label>預設生活情境（用於情境導入頁）</label>
+    <input type="text" id="context" value="期末考前忙到沒時間吃飯、睡覺" placeholder="輸入貼近學生生活的場景">
+
+    <button onclick="generateGrammar()">生成語法簡報提示詞</button>
+    <button class="copy-btn" onclick="copyText()">一鍵複製結果</button>
+  </div>
+
+  <div class="panel">
+    <h3>產出結果：</h3>
+    <pre id="output"></pre>
+  </div>
+
+  <script>
+    function generateGrammar() {
+      const grammar = document.getElementById('grammar').value.trim();
+      const level = document.getElementById('level').value;
+      const contrast = document.getElementById('contrast').value.trim();
+      const context = document.getElementById('context').value.trim();
+
+      const prompt = `你是一位精通「任務型教學法 (TBLT)」與「漢語語法本體研究」的華語師資培訓講師。
+請為語法點【${grammar}】（對象：${level}）設計一份 8 頁的互動式教學簡報腳本。
+
+請嚴格按照以下 8 張投影片順序設計：
+- **Slide 1（標題與學習目標）**：用白話告訴學生「學完這個句型，你能表達什麼語氣或功能」。
+- **Slide 2（情境導入 Context Lead-in）**：圍繞「${context}」設計 3 句漸進式對話，自然引出目標句型（不直接講語法術語）。
+- **Slide 3（結構公式與色塊標記）**：拆解主語、副詞、動詞與補語位置，用【】標示必選成分與可省略成分，並提供 3 個替換詞例句。
+- **Slide 4（語用功能與使用限制）**：說明何時必須用「都」、何時可用「也」，以及否定式（「連……都不／沒……」）的語序陷阱。
+- **Slide 5（近義辨析與偏誤預警）**：對比【${grammar}】與【${contrast || '常見母語直譯錯誤'}】，列出 2 個典型 L2 病句（標註 * 號）並引導學生找錯。
+- **Slide 6（機械式操練 Mechanical Drill）**：設計 4 題看圖／給詞擴寫練習（全班齊練）。
+- **Slide 7（意義式操練 Meaningful Practice）**：設計「我的超誇張朋友／室友」半開放造句框架。
+- **Slide 8（交際式任務 Communicative Task）**：設計兩人一組「比比誰更慘／誰最忙」情境對話任務，要求自然使用該語法至少 2 次。`;
+
+      document.getElementById('output').textContent = prompt;
+    }
+
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('output').textContent);
+      alert('已複製語法簡報提示詞！');
+    }
+    generateGrammar();
+  </script>
+</body>
+</html>
